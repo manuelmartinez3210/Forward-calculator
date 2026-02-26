@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Calculadora de Forwards</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        margin: 20px;
+        background: #f4f6f9;
+    }
+    h1 {
+        text-align: center;
+    }
+    .section {
+        background: white;
+        padding: 15px;
+        margin-bottom: 20px;
+        border-radius: 10px;
+        box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    label {
+        display: block;
+        margin-top: 8px;
+    }
+    input {
+        width: 100%;
+        padding: 8px;
+        margin-top: 3px;
+        border-radius: 5px;
+        border: 1px solid #ccc;
+    }
+    button {
+        margin-top: 10px;
+        padding: 10px;
+        width: 100%;
+        border: none;
+        border-radius: 5px;
+        background: #007bff;
+        color: white;
+        font-size: 16px;
+        cursor: pointer;
+    }
+    button:hover {
+        background: #0056b3;
+    }
+    .resultado {
+        margin-top: 10px;
+        font-weight: bold;
+        color: #333;
+    }
+</style>
+</head>
+<body>
+
+<h1>Calculadora de Valor de Forwards</h1>
+
+<div class="section">
+    <h2>1. Forward sobre activo sin ingresos</h2>
+    <label>S₀ (Precio spot hoy):</label>
+    <input type="number" id="s0_1">
+
+    <label>r (Tasa libre de riesgo):</label>
+    <input type="number" step="0.0001" id="r_1">
+
+    <label>t (Tiempo al vencimiento en años):</label>
+    <input type="number" step="0.01" id="t_1">
+
+    <button onclick="calcForwardSinIngresos()">Calcular</button>
+    <div class="resultado" id="res1"></div>
+</div>
+
+<div class="section">
+    <h2>2. Forward con dividendos conocidos</h2>
+    <label>S₀ (Precio spot hoy):</label>
+    <input type="number" id="s0_2">
+
+    <label>PV(D) (Valor presente de dividendos):</label>
+    <input type="number" id="pv_d">
+
+    <label>r (Tasa libre de riesgo):</label>
+    <input type="number" step="0.0001" id="r_2">
+
+    <label>t (Tiempo al vencimiento en años):</label>
+    <input type="number" step="0.01" id="t_2">
+
+    <button onclick="calcForwardDividendos()">Calcular</button>
+    <div class="resultado" id="res2"></div>
+</div>
+
+<div class="section">
+    <h2>3. Forward de divisas (MXN/USD)</h2>
+    <label>S₀ (Tipo de cambio spot):</label>
+    <input type="number" id="s0_3">
+
+    <label>r_MXN (Tasa en MXN):</label>
+    <input type="number" step="0.0001" id="rmxn">
+
+    <label>r_USD (Tasa en USD):</label>
+    <input type="number" step="0.0001" id="rusd">
+
+    <label>t (Tiempo en años):</label>
+    <input type="number" step="0.01" id="t_3">
+
+    <button onclick="calcForwardDivisas()">Calcular</button>
+    <div class="resultado" id="res3"></div>
+</div>
+
+<div class="section">
+    <h2>4. Valor aproximado de forward de tasas</h2>
+    <label>F (Tasa forward del mercado):</label>
+    <input type="number" step="0.0001" id="F">
+
+    <label>K (Tasa pactada en el contrato):</label>
+    <input type="number" step="0.0001" id="K">
+
+    <label>L (Monto nocional):</label>
+    <input type="number" id="L">
+
+    <label>r (Tasa de descuento):</label>
+    <input type="number" step="0.0001" id="r_4">
+
+    <label>t (Tiempo al periodo):</label>
+    <input type="number" step="0.01" id="t_4">
+
+    <button onclick="calcValorForward()">Calcular</button>
+    <div class="resultado" id="res4"></div>
+</div>
+
+<script>
+function calcForwardSinIngresos() {
+    let S0 = parseFloat(document.getElementById("s0_1").value);
+    let r = parseFloat(document.getElementById("r_1").value);
+    let t = parseFloat(document.getElementById("t_1").value);
+
+    let F0 = S0 * Math.exp(r * t);
+    document.getElementById("res1").innerText = "Forward = " + F0.toFixed(4);
+}
+
+function calcForwardDividendos() {
+    let S0 = parseFloat(document.getElementById("s0_2").value);
+    let PVD = parseFloat(document.getElementById("pv_d").value);
+    let r = parseFloat(document.getElementById("r_2").value);
+    let t = parseFloat(document.getElementById("t_2").value);
+
+    let F0 = (S0 - PVD) * Math.exp(r * t);
+    document.getElementById("res2").innerText = "Forward = " + F0.toFixed(4);
+}
+
+function calcForwardDivisas() {
+    let S0 = parseFloat(document.getElementById("s0_3").value);
+    let rMXN = parseFloat(document.getElementById("rmxn").value);
+    let rUSD = parseFloat(document.getElementById("rusd").value);
+    let t = parseFloat(document.getElementById("t_3").value);
+
+    let F0 = S0 * Math.exp((rMXN - rUSD) * t);
+    document.getElementById("res3").innerText = "Forward = " + F0.toFixed(4);
+}
+
+function calcValorForward() {
+    let F = parseFloat(document.getElementById("F").value);
+    let K = parseFloat(document.getElementById("K").value);
+    let L = parseFloat(document.getElementById("L").value);
+    let r = parseFloat(document.getElementById("r_4").value);
+    let t = parseFloat(document.getElementById("t_4").value);
+
+    let valor = (F - K) * L * t * Math.exp(-r * t);
+    document.getElementById("res4").innerText = "Valor aproximado = " + valor.toFixed(4);
+}
+</script>
+
+</body>
+</html>
